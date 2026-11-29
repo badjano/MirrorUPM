@@ -29,6 +29,8 @@ namespace Mirror
         [Tooltip("Position is rounded in order to drastically minimize bandwidth.\n\nFor example, a precision of 0.01 rounds to a centimeter. In other words, sub-centimeter movements aren't synced until they eventually exceeded an actual centimeter.\n\nDepending on how important the object is, a precision of 0.01-0.10 (1-10 cm) is recommended.\n\nFor example, even a 1cm precision combined with delta compression cuts the Benchmark demo's bandwidth in half, compared to sending every tiny change.")]
         [Range(0.00_01f, 1f)]                   // disallow 0 division. 1mm to 1m precision is enough range.
         public float positionPrecision = 0.01f; // 1 cm
+
+        [Tooltip("Scale is rounded in order to drastically minimize bandwidth.\n\nFor example, a precision of 0.01 rounds the multiplier to 1/100th. In other words, sub-1/100th scale changes aren't synced until they eventually exceeded an actual 1/100th change.\n\nDepending on how important the object is, a precision of 0.01-0.1 (1-10 hundredths) is recommended.\n\nFor example, even a 1/100th precision combined with delta compression cuts the Benchmark demo's bandwidth in half, compared to sending every tiny change.")]
         [Range(0.00_01f, 1f)]                   // disallow 0 division. 1mm to 1m precision is enough range.
         public float scalePrecision = 0.01f; // 1 cm
 
@@ -48,18 +50,20 @@ namespace Mirror
         {
             base.Configure();
 
+            ResetState();
+
             // force syncMethod to reliable
             syncMethod = SyncMethod.Reliable;
         }
 
         // update //////////////////////////////////////////////////////////////
-        void Update()
+        protected virtual void Update()
         {
             if (updateMethod == UpdateMethod.Update)
                 DoUpdate();
         }
 
-        void FixedUpdate()
+        protected virtual void FixedUpdate()
         {
             if (updateMethod == UpdateMethod.FixedUpdate)
                 DoUpdate();
@@ -72,7 +76,7 @@ namespace Mirror
             }
         }
 
-        void LateUpdate()
+        protected virtual void LateUpdate()
         {
             if (updateMethod == UpdateMethod.LateUpdate)
                 DoUpdate();
@@ -140,7 +144,7 @@ namespace Mirror
                 {
                     SnapshotInterpolation.StepInterpolation(
                         clientSnapshots,
-                        NetworkTime.time,
+                        NetworkTime.unscaledTime,
                         out TransformSnapshot from,
                         out TransformSnapshot to,
                         out double t
@@ -160,7 +164,7 @@ namespace Mirror
                         // NetworkClient is responsible for time globally.
                         SnapshotInterpolation.StepInterpolation(
                             clientSnapshots,
-                            NetworkTime.time, // == NetworkClient.localTimeline from snapshot interpolation
+                            NetworkTime.unscaledTime, // == NetworkClient.localTimeline from snapshot interpolation
                             out TransformSnapshot from,
                             out TransformSnapshot to,
                             out double t);
@@ -472,15 +476,22 @@ namespace Mirror
         {
             base.ResetState();
 
-            // reset delta
-            lastSerializedPosition = Vector3Long.zero;
-            lastDeserializedPosition = Vector3Long.zero;
-
-            lastSerializedScale = Vector3Long.zero;
-            lastDeserializedScale = Vector3Long.zero;
-
             // reset 'last' for delta too
-            last = new TransformSnapshot(0, 0, Vector3.zero, Quaternion.identity, Vector3.zero);
+            last = new TransformSnapshot(
+                0, 0,
+                GetPosition(),
+                GetRotation(),
+                GetScale()
+            );
+
+            // Initialize delta compression baselines from current transform position.
+            // This prevents false change detection and incorrect delta compression.
+            if (syncPosition) Compression.ScaleToLong(GetPosition(), positionPrecision, out lastSerializedPosition);
+            if (syncScale) Compression.ScaleToLong(GetScale(), scalePrecision, out lastSerializedScale);
+
+            // Also set lastDeserialized to match
+            lastDeserializedPosition = lastSerializedPosition;
+            lastDeserializedScale = lastSerializedScale;
         }
     }
 }

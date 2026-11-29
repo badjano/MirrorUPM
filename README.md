@@ -16,11 +16,11 @@
 ![mmos_conceptart](https://github.com/user-attachments/assets/a95f2229-2f07-4c8c-9245-93a5e8004b7d)
 
 ## Mirror Networking 
-The **#1** free **open source** game networking library for **Unity 2019 / 2020 / 2021 / 2022 / 6**.
+The **#1** free **open source** game networking library for **Unity**, used by 300 - 700 million players.
 
-Used **in production** by major hits like [**Population: ONE**](https://www.populationonevr.com/) and many [**more**](#made-with-mirror).
+**Powering** major hits like [**Population: ONE**](https://www.populationonevr.com/) and over [**1000 Steam Games**](https://steamdb.info/tech/SDK/Mirror/?sort=rating_desc).
 
-Originally based on [**UNET**](https://web.archive.org/web/20230915050929/https://blog.unity.com/technology/announcing-unet-new-unity-multiplayer-technology): battle tested **since 2014** for 10 years and counting!
+Battle tested **since 2014** for 12 years and counting!
 
 Mirror is **[stable](https://mirror-networking.gitbook.io/docs/general/tests)**, [**modular**](#low-level-transports) & **[easy to use](https://mirror-networking.gitbook.io/)** for all types of games, even small [**MMORPGs**](#made-with-mirror) 🎮.
 
@@ -135,6 +135,10 @@ Guard is available on the [Asset Store](https://assetstore.unity.com/packages/to
 
 ---
 ## Made with Mirror
+### Thousands of Steam Games
+Mirror is used by [thousands of steam games](https://steamdb.info/tech/SDK/Mirror/?sort=rating_desc).
+<img width="1968" height="2220" alt="image" src="https://github.com/user-attachments/assets/53db77be-2227-4362-908c-1a650281938c" />
+
 ### [Population: ONE](https://www.populationonevr.com/)
 [![Population: ONE](https://github.com/MirrorNetworking/Mirror/assets/16416509/dddc778b-a97f-452d-b5f8-6ec42c6da4f1)](https://www.populationonevr.com/)
 The [BigBoxVR](https://www.bigboxvr.com/) team started using Mirror in February 2019 for what eventually became one of the most popular Oculus Rift games.
@@ -340,7 +344,7 @@ Please reach out if you decide to use Mirror.
 We are excited to hear about your project, and happy to help if needed!
 
 ---
-# Incident Response & Bug Bounty
+# Incident Response & Bug Reports
 A lot of projects use Mirror in production. If you found a critical bug / exploit in Mirror core, please follow the steps outlined in our [Security Policy](SECURITY.md).
 
 **Credits / past findings / fixes:**

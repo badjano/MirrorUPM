@@ -636,7 +636,8 @@ namespace Mirror
             // For Host client, call OnServerDisconnect before NetworkClient.Disconnect
             // because we need NetworkServer.localConnection to not be null
             // NetworkClient.Disconnect will set it null.
-            if (mode == NetworkManagerMode.Host)
+            // Only call if localConnection is not null (it might be null if StartHost failed)
+            if (mode == NetworkManagerMode.Host && NetworkServer.localConnection != null)
                 OnServerDisconnect(NetworkServer.localConnection);
 
             // ask client -> transport to disconnect.
@@ -1204,12 +1205,6 @@ namespace Mirror
                 return;
             }
 
-            if (conn.identity != null)
-            {
-                Debug.LogError("There is already a player for this connection.");
-                return;
-            }
-
             OnServerAddPlayer(conn);
         }
 
@@ -1362,6 +1357,12 @@ namespace Mirror
         // The default implementation for this function creates a new player object from the playerPrefab.
         public virtual void OnServerAddPlayer(NetworkConnectionToClient conn)
         {
+            if (conn.identity != null)
+            {
+                Debug.LogError("There is already a player for this connection.");
+                return;
+            }
+
             Transform startPos = GetStartPosition();
             GameObject player = startPos != null
                 ? Instantiate(playerPrefab, startPos.position, startPos.rotation)
